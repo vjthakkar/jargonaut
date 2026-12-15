@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jargonaut</title>
+  <meta name="description" content="Jargonaut listens to your meeting, lecture or call and explains the words most people would stop on, while the conversation keeps going.">
+  <meta name="theme-color" content="#fbfbfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <nav class="localnav" aria-label="Jargonaut">
+    <div class="localnav-inner">
+      <a class="brand" href="#top">Jargonaut</a>
+      <div class="localnav-links">
+        <a href="#how">How it works</a>
+        <a href="#session">Your session</a>
+        <button type="button" class="nav-cta" data-listen>Listen</button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero" id="top">
+    <h1 class="hero-title">Jargon, explained <br>as it’s spoken.</h1>
+    <p class="hero-sub">Jargonaut listens to your meeting, lecture or call, picks out the words most people would stop on, and tells you what they mean while the conversation keeps going.</p>
+
+    <div class="stage" id="stage">
+      <button type="button" class="mic" id="micButton" data-listen aria-pressed="false">
+        <svg class="mic-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="9" y="3" width="6" height="11" rx="3"/>
+          <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
+        </svg>
+        <span class="stop-icon" aria-hidden="true"></span>
+        <span class="visually-hidden mic-label">Start listening</span>
+      </button>
+
+      <div class="meter" id="meter" aria-hidden="true"></div>
+      <p class="mic-hint" id="micHint">Tap to start listening</p>
+
+      <div class="caption" id="caption" aria-live="polite"></div>
+
+      <article class="card" id="heroCard" hidden>
+        <p class="card-tag" id="heroCardTag">Example</p>
+        <div class="entry-head">
+          <span class="headword" id="heroWord"></span>
+          <span class="pos" id="heroPos"></span>
+        </div>
+        <p class="definition" id="heroDefinition"></p>
+        <p class="plainer" id="heroPlainer"></p>
+      </article>
+    </div>
+
+    <p class="status" id="status" role="status" aria-live="polite" hidden></p>
+  </header>
+
+  <main>
+    <section class="how" id="how" aria-labelledby="howHeading">
+      <div class="section-inner">
+        <h2 class="section-title reveal" id="howHeading">Three things happen <br>every time someone speaks.</h2>
+        <ol class="steps">
+          <li class="step reveal">
+            <span class="step-number">1</span>
+            <h3>It listens</h3>
+            <p>Your browser turns speech into text as it’s said. No app to install, no account, and Jargonaut keeps no recording.</p>
+          </li>
+          <li class="step reveal">
+            <span class="step-number">2</span>
+            <h3>It notices</h3>
+            <p>Every word is checked against how often it shows up in everyday English. The rare ones get <mark>highlighted</mark>.</p>
+          </li>
+          <li class="step reveal">
+            <span class="step-number">3</span>
+            <h3>It explains</h3>
+            <p>A short definition appears with a plainer word you could use instead, so you keep up without having to ask.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="session" id="session" aria-labelledby="sessionHeading">
+      <div class="section-inner">
+        <div class="session-head reveal">
+          <h2 class="section-title" id="sessionHeading">Your session</h2>
+          <p class="section-sub">Everything heard so far, with a glossary that builds itself as you go.</p>
+        </div>
+
+        <div class="window reveal">
+          <div class="toolbar">
+            <fieldset class="level" id="levelControl">
+              <legend>Flag words that are</legend>
+              <div class="level-options">
+                <label><input type="radio" name="level" value="uncommon"><span>Uncommon</span></label>
+                <label><input type="radio" name="level" value="rare" checked><span>Rare</span></label>
+                <label><input type="radio" name="level" value="obscure"><span>Obscure</span></label>
+              </div>
+            </fieldset>
+
+            <label class="switch">
+              <input type="checkbox" id="notifyToggle">
+              <span class="switch-track" aria-hidden="true"></span>
+              <span>Notify me in other tabs</span>
+            </label>
+
+            <button type="button" class="quiet-button" id="clearButton">Clear</button>
+          </div>
+
+          <div class="workspace">
+            <section class="panel" aria-labelledby="transcriptHeading">
+              <h3 class="panel-heading" id="transcriptHeading">Transcript</h3>
+              <div class="transcript" id="transcript">
+                <p class="empty" id="transcriptEmpty">Nothing heard yet. Tap the microphone above, or paste some text below.</p>
+              </div>
+              <form class="paste-form" id="pasteForm">
+                <label for="pasteInput" class="visually-hidden">Text to scan</label>
+                <textarea id="pasteInput" rows="2" placeholder="Paste an email, a slide, a job posting"></textarea>
+                <button type="submit" class="quiet-button">Scan</button>
+              </form>
+            </section>
+
+            <section class="panel" aria-labelledby="glossaryHeading">
+              <div class="panel-head">
+                <h3 class="panel-heading" id="glossaryHeading">Glossary <span class="count" id="glossaryCount"></span></h3>
+                <button type="button" class="link-button" id="copyButton" hidden>Copy</button>
+              </div>
+              <p class="empty" id="glossaryEmpty">Words you might not know will collect here.</p>
+              <ol class="glossary" id="glossary"></ol>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing" aria-labelledby="closingHeading">
+      <div class="section-inner reveal">
+        <h2 class="section-title" id="closingHeading">Nothing to install. <br>Nothing saved.</h2>
+        <p class="section-sub">Speech recognition is built into Chrome, Edge and Safari, which may use their own speech service to turn audio into text. Word lookups go to the free <a href="https://www.datamuse.com/api/" target="_blank" rel="noopener">Datamuse</a> API and <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a>. Close the tab and your session is gone.</p>
+        <button type="button" class="pill-button" data-listen>Start listening</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Jargonaut. Word data from Datamuse and Wiktionary.</p>
+  </footer>
+
+  <template id="entryTemplate">
+    <li class="entry">
+      <div class="entry-head">
+        <dfn class="headword"></dfn>
+        <span class="pos"></span>
+        <span class="heard"></span>
+      </div>
+      <p class="definition"></p>
+      <p class="plainer"></p>
+    </li>
+  </template>
+</body>
+</html>
